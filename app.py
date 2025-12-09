@@ -1,5 +1,15 @@
 from flask import Flask, jsonify, request
 from service import transform_text
+from dotenv import load_dotenv
+import os
+import openai
+from langchain_openai import ChatOpenAI
+from langchain.prompts import ChatPromptTemplate
+
+
+load_dotenv()
+
+openai.api_key = os.getenv("LLM_API_KEY")
 
 app = Flask(__name__)
 
@@ -22,6 +32,34 @@ def transform():
             return jsonify({"error": "input required"}), 400
 
 
+@app.route("/llm/query", methods=["POST"])
+def llm_query():
+    data = request.get_json()
+    question = data.get("question")
+
+    if not question:
+        return jsonify({"error": "question field is required"}), 400
+
+    try:
+        llm = ChatOpenAI(
+            model="gpt-3.5-turbo",
+            temperature=0.7
+        )
+        prompt = ChatPromptTemplate.from_messages([
+            ("user", "{question}")
+        ])
+        chain_input = prompt.format_messages(question=question)
+        response = llm(chain_input)
+        answer = response.content
+        return jsonify({"answer": answer}), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    print(app.url_map)
+    app.run(host="0.0.0.0", port=5000, debug=True)
+

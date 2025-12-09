@@ -3,6 +3,8 @@
 This project provides a simple text transformation utility that can convert text to uppercase, lowercase, or reverse it. It includes a reusable Python class and an API layer for applying different text operations.
 
 ## Features
+
+### Text transformation API
 - Convert text to uppercase
 
 - Convert text to lowercase
@@ -18,7 +20,7 @@ This project provides a simple text transformation utility that can convert text
 - `python app.py`
 
 ## Postman
-- http://localhost:5000/text/transform   URL endpoint
+- http://127.0.0.1:5000/text/transform   URL endpoint
 
 ### Request body
 ```
@@ -49,3 +51,43 @@ This project provides a simple text transformation utility that can convert text
     "error": "missing text"
 }
 ```
+
+### LLM API
+- Accepts a prompt from the user
+- Calls OpenAI API
+- Returns generated text
+
+### Docker Integration
+- Fully containerized Flask application
+- Exposes port 5000 for local development
+- Easy to build and run on any machine
+
+## Running with docker
+### Build the docker image
+- `docker build -t sieraj-internship .`
+
+### Run the container
+- `docker run -p 5000:5000 --env-file .env sieraj-intern-app`
+
+## Postman
+- http://127.0.0.1:5000/llm/query   URL endpoint
+
+### Request body
+```
+{ "question": "Explain SOLID in simple terms." }
+```
+
+### Behavior
+```
+{ "answer": "..." }
+
+```
+
+### Response 400
+```
+{
+    "error": "question required"
+}
+
+```
+
